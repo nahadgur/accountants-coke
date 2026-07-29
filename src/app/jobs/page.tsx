@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: 'Accounting Jobs in Kenya',
   description:
     'Browse the latest accounting, audit, tax and finance jobs across Kenya. Featured roles from top firms updated daily.',
+  alternates: { canonical: '/jobs' },
 };
 
 export const revalidate = 120;

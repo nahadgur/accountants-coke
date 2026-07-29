@@ -10,7 +10,7 @@ import {
   FaqAccordion,
   Prose,
 } from '@/components/page/blocks';
-import { faqJsonLd, articleJsonLd } from '@/lib/seo';
+import { faqJsonLd, articleJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 
 function renderInline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -55,6 +55,12 @@ export default async function GuidePage({ params }: Props) {
   const g = getGuide((await params).slug);
   if (!g || g.draft || g.kind === 'spoke') notFound();
 
+  const path = `/guides/${g.slug}`;
+  const breadcrumb = [
+    { label: 'Career Guides', href: '/guides' },
+    { label: g.title },
+  ];
+
   return (
     <article className="shell py-10">
       <script
@@ -65,15 +71,18 @@ export default async function GuidePage({ params }: Props) {
               title: g.title,
               description: g.description,
               updated: g.updated,
-              url: `https://accountants.co.ke/guides/${g.slug}`,
+              published: g.published,
+              url: `https://accountants.co.ke${path}`,
+              image: g.heroImage,
             }),
             faqJsonLd(g.faqs),
+            breadcrumbJsonLd(breadcrumb, path),
           ]),
         }}
       />
 
       <PageHero
-        breadcrumb={[{ label: 'Career Guides', href: '/guides' }, { label: g.title }]}
+        breadcrumb={breadcrumb}
         title={g.title}
         lead={g.lead}
       />

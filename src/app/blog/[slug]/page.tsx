@@ -10,7 +10,7 @@ import {
   FaqAccordion,
   Prose,
 } from '@/components/page/blocks';
-import { faqJsonLd, articleJsonLd } from '@/lib/seo';
+import { faqJsonLd, articleJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 
 function renderInline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -55,6 +55,7 @@ export default async function BlogPost({ params }: Props) {
   const service = g.relatedService ? getService(g.relatedService) : undefined;
   const hub = g.hub ? getGuide(g.hub) : undefined;
 
+  const path = `/blog/${g.slug}`;
   const breadcrumb = [
     { label: 'Career Guides', href: '/blog' },
     ...(hub && !hub.draft
@@ -73,9 +74,12 @@ export default async function BlogPost({ params }: Props) {
               title: g.title,
               description: g.description,
               updated: g.updated,
-              url: `https://accountants.co.ke/blog/${g.slug}`,
+              published: g.published,
+              url: `https://accountants.co.ke${path}`,
+              image: g.heroImage,
             }),
             faqJsonLd(g.faqs),
+            breadcrumbJsonLd(breadcrumb, path),
           ]),
         }}
       />

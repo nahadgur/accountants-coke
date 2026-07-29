@@ -66,7 +66,7 @@ const SITE_JSONLD = [
     '@id': `${SITE_URL}/#org`,
     name: 'Accountants.co.ke',
     url: SITE_URL,
-    logo: `${SITE_URL}/icon.svg`,
+    logo: `${SITE_URL}/icon.png`,
     description:
       'Kenya’s directory of verified CPA-K, ACCA and CIFA accounting firms and professionals, with private client matching.',
     areaServed: 'KE',

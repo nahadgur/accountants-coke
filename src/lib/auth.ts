@@ -1,5 +1,5 @@
 import 'server-only';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { DirectoryProfile } from '@/lib/types';
 
@@ -28,6 +28,23 @@ export async function getUserRole(): Promise<AccountRole> {
 export async function requireUser() {
   const user = await getUser();
   if (!user) redirect('/login');
+  return user;
+}
+
+/**
+ * Guard for /admin: requires a signed-in user whose profile has is_admin.
+ * `is_admin` is service-role-only to write (see the escalation trigger in
+ * migration 0004), so this cannot be self-granted.
+ */
+export async function requireAdmin() {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('profiles')
+    .select('is_admin')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (!data?.is_admin) notFound();
   return user;
 }
 

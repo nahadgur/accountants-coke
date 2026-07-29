@@ -19,6 +19,8 @@ export type Guide = {
   description: string;
   lead: string;
   updated: string; // ISO date
+  /** ISO date first published. Omit when it equals `updated`; schema falls back to it. */
+  published?: string;
   heroImage?: string; // /guides/<slug>.jpg in public/, featured + og:image
   heroImageAlt?: string; // descriptive alt text for the hero image
   sections: GuideSection[];
@@ -56,6 +58,7 @@ export const GUIDES: Guide[] = [
     heroImage: '/guides/accounting-finance-jobs-kenya.jpg',
     heroImageAlt: 'An accountant working on a laptop spreadsheet at a desk in a bright modern Nairobi office, with the city skyline through the window.',
     kind: 'hub',
+    published: '2026-07-13',
     updated: '2026-07-28',
     sections: [
       {
@@ -935,6 +938,7 @@ export const GUIDES: Guide[] = [
     description:
       'A practical, step-by-step guide to getting an accounting job in Kenya: the qualification employers want, the skills and experience to build, how to apply, what to expect in the interview and how much you can earn.',
     lead: 'Getting an accounting job in Kenya comes down to a few things done well: the right qualification, proof that you can do the work, and applying in the right places at the right time. This guide walks the whole path in eight practical steps, from choosing the right kind of role through to landing and negotiating the offer.',
+    published: '2026-07-06',
     updated: '2026-07-28',
     sections: [
       {

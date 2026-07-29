@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Match Me With an Accountant',
   description:
     'Answer a few questions and we’ll connect you with the right verified accountant in Kenya for tax, audit, bookkeeping or corporate finance.',
+  alternates: { canonical: '/match' },
 };
 
 export default function MatchPage() {

@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { postToSheet } from '@/lib/sheet';
+import { sendEmail, ADMIN_EMAIL } from '@/lib/email';
 
 const ClaimSchema = z.object({
   firm_name: z.string().min(2).max(200),
@@ -72,6 +73,21 @@ export async function submitFirmClaim(
   if (!sheetOk && !dbOk) {
     return { status: 'error', message: 'Could not submit your claim. Please try again.' };
   }
+
+  // Fire-and-forget: the claim is already captured, so a mail failure must not
+  // turn a successful submission into an error for the firm.
+  void sendEmail(c.claimant_email, 'claimReceived', {
+    name: c.claimant_name,
+    firmName: c.firm_name,
+  });
+  void sendEmail(ADMIN_EMAIL, 'claimSubmitted', {
+    firmName: c.firm_name,
+    claimantName: c.claimant_name,
+    claimantRole: c.claimant_role || null,
+    claimantEmail: c.claimant_email,
+    claimantPhone: c.claimant_phone,
+    message: c.message || null,
+  });
 
   return { status: 'success' };
 }
