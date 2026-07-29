@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { postToSheet } from '@/lib/sheet';
+import { sendEmail } from '@/lib/email';
 import { SPECIALIZATIONS, KENYAN_CITIES } from '@/lib/types';
 
 const LeadSchema = z.object({
@@ -85,22 +86,58 @@ export async function submitLead(
     return { status: 'success', matched: 0 };
   }
 
-  await notifyRecipients(inserted.id, recipients ?? []);
+  await notifyRecipients(inserted.id, recipients ?? [], {
+    service_needed: lead.service_needed,
+    location: lead.location,
+  });
 
   return { status: 'success', matched: (recipients ?? []).length };
 }
 
-/** Placeholder fan-out. Wire to Resend/Postmark (email) + Africa's Talking (SMS).
- *  Recipients come straight from the routing function, so no extra querying of
- *  the protected lead pool is needed. */
+/**
+ * Emails each matched professional that an enquiry is waiting. Recipients come
+ * straight from `route_lead`, so the protected lead pool is never re-queried.
+ *
+ * The email deliberately carries NO client contact details — it says an
+ * enquiry exists and links to the dashboard. Contact data stays behind the
+ * claim step, which is the whole point of the routing engine.
+ *
+ * SMS via Africa's Talking is still to come; email is the reliable channel
+ * until a sender ID is registered.
+ */
 async function notifyRecipients(
   leadId: string,
   recipients: { profile_id: string }[],
+  lead: { service_needed: string; location: string },
 ): Promise<void> {
   if (recipients.length === 0) return;
-  // for (const r of recipients) {
-  //   await sendEmail({ to: ..., template: 'new-lead', leadId });
-  //   await sendSms({ to: ..., body: 'New lead on Accountants.co.ke' });
-  // }
+
+  try {
+    const service = createServiceClient();
+    const { data: profiles } = await service
+      .from('profiles')
+      .select('id, full_name, email')
+      .in(
+        'id',
+        recipients.map((r) => r.profile_id),
+      );
+
+    for (const p of (profiles ?? []) as {
+      id: string;
+      full_name: string;
+      email: string | null;
+    }[]) {
+      if (!p.email) continue;
+      void sendEmail(p.email, 'leadRouted', {
+        name: p.full_name,
+        service: lead.service_needed,
+        location: lead.location,
+        dashboardUrl: `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard/leads`,
+      });
+    }
+  } catch (err) {
+    console.error(`[match] notifying recipients for lead ${leadId} failed`, err);
+  }
+
   console.info(`Routed lead ${leadId} to ${recipients.length} premium profiles`);
 }
