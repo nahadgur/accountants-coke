@@ -6,6 +6,7 @@ import {
   Briefcase,
   Search,
   Sparkles,
+  ShieldCheck,
   LogOut,
 } from 'lucide-react';
 import { requireUser, getCurrentProfile, getUserRole } from '@/lib/auth';
@@ -59,6 +60,18 @@ export default async function DashboardLayout({
             >
               <Sparkles className="h-4 w-4" />
               Upgrade to Premium
+            </Link>
+          )}
+
+          {/* Only entry point to /admin — the area is unlinked from the public
+              site and disallowed in robots.txt. */}
+          {(profile as { is_admin?: boolean } | null)?.is_admin && (
+            <Link
+              href="/admin"
+              className="mt-2 flex items-center gap-2.5 rounded-md bg-navy-50 px-3 py-2 text-sm font-semibold text-navy-800 hover:bg-navy-100"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Admin
             </Link>
           )}
 
