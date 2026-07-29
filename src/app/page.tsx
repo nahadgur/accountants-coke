@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   Search,
@@ -23,6 +24,12 @@ import { HeroToggle } from '@/components/home/HeroToggle';
 import { Button } from '@/components/ui/button';
 import { SPECIALIZATIONS, type JobWithFirm } from '@/lib/types';
 import { formatSalary } from '@/lib/utils';
+
+// Title + description come from the layout defaults; this only pins the
+// canonical so parameterised or syndicated copies of the homepage collapse here.
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 export const revalidate = 300;
 

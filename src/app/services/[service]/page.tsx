@@ -14,7 +14,7 @@ import {
 } from '@/components/page/blocks';
 import { Icon } from '@/lib/icons';
 import { titleCase } from '@/lib/utils';
-import { faqJsonLd } from '@/lib/seo';
+import { faqJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 
 export const revalidate = 300;
 
@@ -52,15 +52,26 @@ export default async function ServicePage({ params }: Props) {
 
   const guide = s.relatedGuide ? getGuide(s.relatedGuide) : undefined;
 
+  const path = `/services/${s.slug}`;
+  const breadcrumb = [
+    { label: 'Services', href: '/services' },
+    { label: s.name },
+  ];
+
   return (
     <article className="shell py-10">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(s.faqs)) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            faqJsonLd(s.faqs),
+            breadcrumbJsonLd(breadcrumb, path),
+          ]),
+        }}
       />
 
       <PageHero
-        breadcrumb={[{ label: 'Services', href: '/services' }, { label: s.name }]}
+        breadcrumb={breadcrumb}
         title={`${s.name} Accountants in Kenya`}
         lead={s.lead('Kenya')}
         primary={{ label: 'Get matched', href: '/match' }}
