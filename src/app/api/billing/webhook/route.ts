@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import crypto from 'node:crypto';
 import { createServiceClient } from '@/lib/supabase/server';
+import { activateAnnualSubscription } from '@/lib/billing';
 
 export const runtime = 'nodejs';
 
@@ -63,18 +64,18 @@ export async function POST(request: NextRequest) {
             .eq('id', jobId);
         }
       } else if (profileId) {
-        // Subscription activation. Upsert keeps the unique(profile_id) intact.
-        const periodEnd = event.data?.next_payment_date ?? null;
-        await supabase.from('subscriptions').upsert(
-          {
-            profile_id: profileId,
-            provider: 'paystack',
-            provider_ref: String(event.data?.subscription_code ?? event.data?.reference ?? ''),
-            status: 'active',
-            current_period_end: periodEnd,
-          },
-          { onConflict: 'profile_id' },
+        // Premium is sold as a one-off annual charge (M-Pesa cannot do
+        // recurring), so there is no `next_payment_date` on the event. The
+        // previous code read that field and stored null, which the sync
+        // trigger treats as "no expiry" — a single payment would have granted
+        // premium permanently, and expire_subscriptions() skips null rows so
+        // nothing would ever have taken it back.
+        const reference = String(
+          event.data?.reference ?? event.data?.subscription_code ?? '',
         );
+        if (reference) {
+          await activateAnnualSubscription({ profileId, reference });
+        }
       }
       break;
     }
